@@ -1,0 +1,219 @@
+<Window x:Class="PLCcom.Mqtt.SampleApplications.Client.CertificateManagerWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Certificate manager" Height="660" Width="1020" MinHeight="560" MinWidth="880"
+        Icon="Assets/PLCcom.ico"
+        WindowStartupLocation="CenterOwner"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display" FontFamily="Segoe UI"
+        Background="{DynamicResource WindowBrush}">
+    <Window.Resources>
+        <SolidColorBrush x:Key="WindowBrush" Color="#EDF1F5" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="SurfaceAltBrush" Color="#F4F7FA" />
+        <SolidColorBrush x:Key="InputBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="StrokeBrush" Color="#D4DCE4" />
+        <SolidColorBrush x:Key="TextBrush" Color="#1B2733" />
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#66727F" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#1F61A8" />
+        <SolidColorBrush x:Key="AccentPressedBrush" Color="#174B85" />
+        <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="SecondaryBrush" Color="#EAEFF4" />
+        <SolidColorBrush x:Key="SecondaryBorderBrush" Color="#C3CDD7" />
+        <SolidColorBrush x:Key="SuccessBrush" Color="#2E8B57" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#C44A3E" />
+        <SolidColorBrush x:Key="GridHeaderBrush" Color="#EAEFF4" />
+        <SolidColorBrush x:Key="AltRowBrush" Color="#F6F9FB" />
+        <SolidColorBrush x:Key="GridLineBrush" Color="#E2E8EE" />
+        <SolidColorBrush x:Key="RowErrorBrush" Color="#FBE9E7" />
+        <SolidColorBrush x:Key="RowExpiredBrush" Color="#FFF6DF" />
+        <SolidColorBrush x:Key="RowRejectedBrush" Color="#FDEEEE" />
+        <SolidColorBrush x:Key="RowTrustedBrush" Color="#EEF6EF" />
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="MutedTextStyle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="ToolButtonStyle" TargetType="Button">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource StrokeBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Button" BasedOn="{StaticResource ToolButtonStyle}" />
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="13" />
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource GridHeaderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GridLineBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,1,1" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+        <Style TargetType="DataGridCell">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="DataGridRow">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Height" Value="30" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tint}" Value="Trusted">
+                    <Setter Property="Background" Value="{DynamicResource RowTrustedBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tint}" Value="Rejected">
+                    <Setter Property="Background" Value="{DynamicResource RowRejectedBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tint}" Value="Expired">
+                    <Setter Property="Background" Value="{DynamicResource RowExpiredBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tint}" Value="Error">
+                    <Setter Property="Background" Value="{DynamicResource RowErrorBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource GridLineBrush}" />
+            <Setter Property="RowHeight" Value="30" />
+            <Setter Property="ColumnHeaderHeight" Value="34" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="CanUserResizeRows" Value="False" />
+            <Setter Property="CanUserAddRows" Value="False" />
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="RowDetailsVisibilityMode" Value="Collapsed" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel LastChildFill="True">
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource WindowBrush}"
+                BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,0,0,1" Padding="18,14">
+            <StackPanel>
+                <TextBlock Name="TitleText" Text="Client PKI store" FontSize="19" FontWeight="SemiBold" />
+                <TextBlock Name="PathText" Style="{StaticResource MutedTextStyle}" Margin="0,3,0,0" />
+                <TextBlock Name="CountsText" FontWeight="SemiBold" FontSize="12" Margin="0,5,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1,0,0" Padding="16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <Button Name="OpenPkiButton" Content="Open PKI folder" Click="OpenPkiButton_Click" Margin="0,0,8,0" />
+                    <Button Name="RefreshButton" Content="Refresh" MinWidth="90" Click="RefreshButton_Click" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Name="TrustButton" Content="Trust" MinWidth="92" Click="TrustButton_Click" Margin="0,0,8,0" />
+                    <Button Name="IssuerButton" Content="Trust as issuer" Click="IssuerButton_Click" Margin="0,0,8,0" />
+                    <Button Name="RejectButton" Content="Reject" MinWidth="92" Click="RejectButton_Click" Margin="0,0,8,0" />
+                    <Button Name="DeleteButton" Content="Delete" MinWidth="92" Click="DeleteButton_Click" Margin="0,0,16,0" />
+                    <Button Name="CloseButton" Content="Close" MinWidth="92" Click="CloseButton_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Body -->
+        <Grid Margin="16,14,16,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="150" />
+            </Grid.RowDefinitions>
+
+            <DataGrid Name="CertificateGrid" Grid.Row="0" SelectionChanged="CertificateGrid_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Store" Binding="{Binding Store}" Width="110" />
+                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100" />
+                    <DataGridTextColumn Header="File" Binding="{Binding File}" Width="1.4*" />
+                    <DataGridTextColumn Header="Subject" Binding="{Binding Subject}" Width="2.2*" />
+                    <DataGridTextColumn Header="Issuer" Binding="{Binding Issuer}" Width="2*" />
+                    <DataGridTextColumn Header="Valid to" Binding="{Binding ValidTo}" Width="110" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,12,0,0">
+                <DockPanel LastChildFill="True">
+                    <TextBlock Name="DetailsHeader" DockPanel.Dock="Top" Text="Certificate details" FontWeight="SemiBold"
+                               FontSize="13" Margin="0,0,0,8" />
+                    <TextBox Name="DetailsBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                             BorderThickness="0" Background="Transparent" Foreground="{DynamicResource TextBrush}"
+                             FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

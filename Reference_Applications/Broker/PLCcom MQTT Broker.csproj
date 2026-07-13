@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>PLCcom.Mqtt.SampleApplications.Broker</RootNamespace>
+    <AssemblyName>PLCcom.Mqtt.SampleBroker</AssemblyName>
+    <PackageId>PLCcom.Mqtt.SampleBroker</PackageId>
+    <Description>PLCcom MQTT WPF Sample Broker</Description>
+    <!-- net10 is the primary target; net48 is a fallback for machines without the .NET 10 runtime. -->
+    <TargetFrameworks>net48;net10.0-windows</TargetFrameworks>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <!-- Modern C# on every target; the net48 default (C# 7.3) lacks file-scoped namespaces, records, etc. -->
+    <LangVersion>latest</LangVersion>
+    <!-- Icon shown for the executable in Explorer and the taskbar. -->
+    <ApplicationIcon>Assets\PLCcom.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- PLCcom MQTT SDK - change this version to target another SDK release. -->
+    <PackageReference Include="PLCcom.Mqtt.Core" Version="2.1.2" />
+    <PackageReference Include="PLCcom.Mqtt.Client" Version="2.1.2" />
+    <PackageReference Include="PLCcom.Mqtt.Broker" Version="2.1.2" />
+  </ItemGroup>
+  <!-- net48 lacks System.Formats.Asn1 and DPAPI (ProtectedData) in the BCL; the netstandard2.0
+       packages supply them. Not needed on net10.0-windows. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="System.Formats.Asn1" Version="10.0.9" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.9" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\plccom.png" />
+    <!-- Bundled so the per-window Icon="Assets/PLCcom.ico" binding resolves. -->
+    <Resource Include="Assets\PLCcom.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Help\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

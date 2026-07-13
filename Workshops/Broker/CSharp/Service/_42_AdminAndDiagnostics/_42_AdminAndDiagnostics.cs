@@ -1,0 +1,211 @@
+// MIT License
+// Copyright (c) Indi.An GmbH
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+using System;
+using System.Threading;
+using PLCcom.Mqtt.Broker;
+using PLCcom.Mqtt.Diagnostics;
+
+namespace PLCcom.Mqtt.Examples.Broker.Service;
+
+/// <summary>
+/// Workshop 42 - Admin and Diagnostics (Service)
+///
+/// <para>WHAT THIS WORKSHOP SHOWS<br/>
+/// Operating the broker: read-only admin snapshots, safe counter reset and
+/// structured diagnostics. Admin.Snapshot() reports running state, ports,
+/// retained messages, sessions and counters without changing anything;
+/// ResetCounters() starts a fresh measurement window but keeps retained messages
+/// and sessions intact. A diagnostic listener receives structured events, and a
+/// failing in-process listener is contained and reported instead of stopping the
+/// broker.</para>
+///
+/// <para>WHEN YOU NEED THIS IN REAL APPLICATIONS<br/>
+/// Monitoring dashboards, health checks and support: observe what the broker is
+/// doing without disturbing it, and forward structured diagnostics into your own
+/// logging or monitoring pipeline.</para>
+///
+/// <para>MATCHING CLIENT<br/>
+/// None required; this workshop drives everything in-process.</para>
+///
+/// <para>MQTT TERMS USED HERE<br/>
+/// - Admin snapshot : a read-only view of broker state (statistics, ports,
+///                    retained messages, sessions, counters).<br/>
+/// - Counter reset  : ResetCounters() clears the counters only - state such as
+///                    retained messages and sessions is preserved.<br/>
+/// - Diagnostics    : structured events (severity, category, code, message)
+///                    delivered to your listener.</para>
+///
+/// <para>EXPECTED RESULT<br/>
+/// Snapshot and counters are shown, and a provoked listener failure is reported
+/// as a diagnostic while the broker stays alive.</para>
+/// </summary>
+public static class _42_AdminAndDiagnostics
+{
+    // === YOUR PLCCOM LICENSE =================================================
+    // Replace both values with the user name and serial from your PLCcom license
+    // e-mail. A broker (or broker+client) license is required.
+    private const string LicenseUser   = "<Enter your UserName here>";
+    private const string LicenseSerial = "<Enter your Serial here>";
+    // =========================================================================
+
+    private const string StateTopic = "plant/line1/state";
+    private const string ProbeTopic = "plant/line1/probe";
+
+    /// <summary>Opens the console and runs the workshop.</summary>
+    public static void Main()
+    {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        Console.WriteLine("PLCcom MQTT Broker Workshop 42 - Admin and Diagnostics");
+        Console.WriteLine();
+        try
+        {
+            Start();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine();
+            Console.WriteLine("  The admin/diagnostics scenario failed.");
+            Console.WriteLine("  Technical detail: " + ex.Message);
+        }
+        finally
+        {
+            Console.WriteLine();
+            Console.Write("  Press ENTER to exit...");
+            Console.ReadLine();
+        }
+    }
+
+    /// <summary>Reads a snapshot, resets counters and reports a provoked listener failure.</summary>
+    public static void Start()
+    {
+        Console.WriteLine("╔════════════════════════════════════════════════════════════════════════════╗");
+        Console.WriteLine("║  What this workshop demonstrates                                           ║");
+        Console.WriteLine("║                                                                            ║");
+        Console.WriteLine("║  Operating the broker: read-only admin snapshots, safe counter reset and   ║");
+        Console.WriteLine("║  structured diagnostics.                                                   ║");
+        Console.WriteLine("║                                                                            ║");
+        Console.WriteLine("║  Admin.Snapshot() reports running state, ports, retained messages,         ║");
+        Console.WriteLine("║  sessions and counters without changing anything. ResetCounters() starts a ║");
+        Console.WriteLine("║  fresh measurement window but keeps retained messages and sessions intact. ║");
+        Console.WriteLine("║                                                                            ║");
+        Console.WriteLine("║  A diagnostic listener receives structured events; a failing in-process    ║");
+        Console.WriteLine("║  listener is contained and reported instead of stopping the broker.        ║");
+        Console.WriteLine("║                                                                            ║");
+        Console.WriteLine("║  Expected result: snapshot and counters are shown, and a provoked listener ║");
+        Console.WriteLine("║  failure is reported as a diagnostic while the broker stays alive.         ║");
+        Console.WriteLine("╚════════════════════════════════════════════════════════════════════════════╝");
+        Console.WriteLine();
+
+        // -- Step 1: start the broker with a diagnostic listener --------------
+        // The listener you implement is the small class at the bottom; it prints
+        // every event and signals when the expected listener-failure code arrives.
+        using ManualResetEventSlim listenerFailureReported = new ManualResetEventSlim(false);
+        WorkshopDiagnosticListener diagnostics = new WorkshopDiagnosticListener(listenerFailureReported);
+        PlccomMqttBroker broker = new PlccomMqttBrokerBuilder().WithLicense(LicenseUser, LicenseSerial)
+            .WithTcpPort(1883) // standard MQTT port
+            .WithDiagnosticLevel(PlccomMqttDiagnosticLevel.Warning)
+            .WithDiagnosticListener(diagnostics)
+            .Start();
+
+        MqttBrokerListenerHandle failingListener = null;
+        try
+        {
+            // -- Step 2: create some state and read a snapshot ----------------
+            broker.Publish(StateTopic, "operational",
+                PlccomMqttBrokerQualityOfService.AtLeastOnce,
+                retain: true);
+
+            MqttBrokerAdminSnapshot snapshot = broker.Admin.Snapshot();
+            Console.WriteLine("  Admin snapshot:");
+            Console.WriteLine("    running              : " + snapshot.Statistics.Running);
+            Console.WriteLine("    bound ports          : [" + string.Join(", ", snapshot.BoundPorts) + "]");
+            Console.WriteLine("    retained messages    : " + snapshot.RetainedMessages.Count);
+            Console.WriteLine("    application publishes: " + snapshot.Counters.ApplicationPublishes);
+
+            // -- Step 3: reset counters (state is preserved) ------------------
+            Console.WriteLine();
+            Console.WriteLine("  Resetting counters (retained messages and sessions are kept) ...");
+            broker.Admin.ResetCounters();
+            MqttBrokerAdminSnapshot afterReset = broker.Admin.Snapshot();
+            Console.WriteLine("    application publishes after reset: "
+                + afterReset.Counters.ApplicationPublishes);
+            Console.WriteLine("    retained messages after reset    : "
+                + afterReset.RetainedMessages.Count + " (unchanged)");
+
+            // -- Step 4: provoke and observe a recoverable diagnostic ---------
+            // A local listener that throws simulates a bug in application callback
+            // code. The broker contains the exception (so the broker keeps running)
+            // and reports it as a diagnostic event.
+            Console.WriteLine();
+            Console.WriteLine("  Registering a listener that deliberately throws, then publishing ...");
+            failingListener = broker.Listen(ProbeTopic,
+                PlccomMqttBrokerQualityOfService.AtLeastOnce,
+                message => throw new InvalidOperationException("simulated broker application listener failure"));
+
+            MqttBrokerPublishResult result = broker.Publish(ProbeTopic, "probe",
+                PlccomMqttBrokerQualityOfService.AtLeastOnce);
+            Console.WriteLine("    in-process listener failures reported by publish: "
+                + result.ApplicationListenerFailures);
+
+            if (!listenerFailureReported.Wait(TimeSpan.FromSeconds(3)))
+            {
+                throw new InvalidOperationException("The expected listener-failure diagnostic was not delivered.");
+            }
+            Console.WriteLine("    broker still running: " + broker.IsRunning);
+
+            Console.WriteLine();
+            Console.WriteLine("  Success: state was observed safely and a failure was reported, not fatal.");
+        }
+        finally
+        {
+            failingListener?.Close();
+            broker.Stop();
+            Console.WriteLine("  Broker stopped.");
+        }
+    }
+
+    /// <summary>
+    /// The diagnostic listener you implement. It prints every structured event and
+    /// signals when the expected listener-failure code arrives. An application
+    /// would forward the events to its logger or monitoring instead.
+    /// </summary>
+    private sealed class WorkshopDiagnosticListener : IPlccomMqttDiagnosticListener
+    {
+        private readonly ManualResetEventSlim listenerFailureReported;
+
+        public WorkshopDiagnosticListener(ManualResetEventSlim listenerFailureReported)
+        {
+            this.listenerFailureReported = listenerFailureReported;
+        }
+
+        public void OnDiagnosticEvent(PlccomMqttDiagnosticEvent diagnosticEvent)
+        {
+            Console.WriteLine("    [diagnostic] " + diagnosticEvent.Severity
+                + " " + diagnosticEvent.Category + " " + diagnosticEvent.Code
+                + " : " + diagnosticEvent.Message);
+            if (diagnosticEvent.Code == "BROKER_APPLICATION_LISTENER_FAILED")
+            {
+                listenerFailureReported.Set();
+            }
+        }
+    }
+}
