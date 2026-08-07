@@ -15,7 +15,7 @@ using PLCcom.Mqtt.Pki;
 namespace PLCcom.Mqtt.SampleApplications.Broker;
 
 // A visual front-end for the broker's on-disk PKI store: it lists the certificates in each
-// store folder (own, trusted, issuers, rejected), shows their status and details, and lets
+// store folder (own, trusted, issuer, rejected), shows their status and details, and lets
 // the operator move a certificate between trust states or delete it. All the actual crypto
 // and folder layout live in PlccomMqttPkiStore; this window only presents and rearranges.
 internal partial class CertificateManagerWindow : Window
@@ -128,7 +128,7 @@ internal partial class CertificateManagerWindow : Window
         rows.Clear();
         AddEntries("Own", pkiStore.OwnCertsDirectory);
         AddEntries("Trusted", pkiStore.TrustedCertsDirectory);
-        AddEntries("Issuers", pkiStore.IssuerCertsDirectory);
+        AddEntries("Issuer", pkiStore.IssuerCertsDirectory);
         AddEntries("Rejected", pkiStore.RejectedCertsDirectory);
         UpdateCounts();
         UpdateSelectionState();
@@ -166,11 +166,11 @@ internal partial class CertificateManagerWindow : Window
     {
         int own = rows.Count(row => row.StoreName == "Own");
         int trusted = rows.Count(row => row.StoreName == "Trusted");
-        int issuers = rows.Count(row => row.StoreName == "Issuers");
+        int issuers = rows.Count(row => row.StoreName == "Issuer");
         int rejected = rows.Count(row => row.StoreName == "Rejected");
         CountsText.Text = string.Format(
             CultureInfo.InvariantCulture,
-            Text("Own: {0}     Trusted: {1}     Issuers: {2}     Rejected: {3}",
+            Text("Own: {0}     Trusted: {1}     Issuer: {2}     Rejected: {3}",
                  "Eigene: {0}     Vertraut: {1}     Aussteller: {2}     Abgelehnt: {3}"),
             own, trusted, issuers, rejected);
         CountsText.Foreground = (Brush)Resources[rejected > 0 ? "DangerBrush" : "SuccessBrush"];
@@ -189,7 +189,7 @@ internal partial class CertificateManagerWindow : Window
         CertificateRow row = CertificateGrid.SelectedItem as CertificateRow;
         bool hasCertificate = row != null && row.Certificate != null;
         TrustButton.IsEnabled = hasCertificate && row.StoreName == "Rejected";
-        IssuerButton.IsEnabled = hasCertificate && row.StoreName != "Issuers" && row.StoreName != "Own";
+        IssuerButton.IsEnabled = hasCertificate && row.StoreName != "Issuer" && row.StoreName != "Own";
         RejectButton.IsEnabled = hasCertificate && row.StoreName != "Rejected" && row.StoreName != "Own";
         DeleteButton.IsEnabled = row != null;
         DetailsBox.Text = row == null
@@ -228,7 +228,7 @@ internal partial class CertificateManagerWindow : Window
 
     private void IssuerButton_Click(object sender, RoutedEventArgs e)
     {
-        MoveSelected(store => pkiStore.StoreIssuerCertificate(store), pkiStore.IssuerCertsDirectory, Text("issuers", "Aussteller"));
+        MoveSelected(store => pkiStore.StoreIssuerCertificate(store), pkiStore.IssuerCertsDirectory, Text("issuer", "Aussteller"));
     }
 
     private void RejectButton_Click(object sender, RoutedEventArgs e)
@@ -396,8 +396,8 @@ internal partial class CertificateManagerWindow : Window
                 return Text("Own", "Eigene");
             case "Trusted":
                 return Text("Trusted", "Vertraut");
-            case "Issuers":
-                return Text("Issuers", "Aussteller");
+            case "Issuer":
+                return Text("Issuer", "Aussteller");
             case "Rejected":
                 return Text("Rejected", "Abgelehnt");
             default:
@@ -503,7 +503,7 @@ internal partial class CertificateManagerWindow : Window
                     return "Rejected";
                 }
 
-                if (StoreName == "Trusted" || StoreName == "Issuers")
+                if (StoreName == "Trusted" || StoreName == "Issuer")
                 {
                     return "Trusted";
                 }

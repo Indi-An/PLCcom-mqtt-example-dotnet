@@ -53,7 +53,7 @@ namespace PLCcom.Mqtt.Examples.Broker.Security;
 /// - Enhanced Authentication: MQTT 5 AUTH exchange with an application method.<br/>
 /// - Certificate / mTLS     : the TLS listener requires a client certificate.<br/>
 /// - PKI store              : the folder structure the PKI helpers use to manage
-///                            certificates (own identity, trusted, issuers).</para>
+///                            certificates (own identity, trusted, issuer).</para>
 ///
 /// <para>EXPECTED RESULT<br/>
 /// Valid credentials and a valid token are accepted; invalid ones are rejected

@@ -17,9 +17,9 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- PLCcom MQTT SDK - change this version to target another SDK release. -->
-    <PackageReference Include="PLCcom.Mqtt.Core" Version="2.2.1" />
-    <PackageReference Include="PLCcom.Mqtt.Client" Version="2.2.1" />
-    <PackageReference Include="PLCcom.Mqtt.Broker" Version="2.2.1" />
+    <PackageReference Include="PLCcom.Mqtt.Core" Version="2.*" />
+    <PackageReference Include="PLCcom.Mqtt.Client" Version="2.*" />
+    <PackageReference Include="PLCcom.Mqtt.Broker" Version="2.*" />
   </ItemGroup>
   <!-- net48 lacks System.Formats.Asn1 and DPAPI (ProtectedData) in the BCL; the netstandard2.0
        packages supply them. Not needed on net10.0-windows. -->

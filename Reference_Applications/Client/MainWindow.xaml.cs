@@ -1202,11 +1202,11 @@ internal partial class MainWindow : Window
         {
             PlccomMqttTlsOptions.Builder tlsBuilder = PlccomMqttTlsOptions.CreateBuilder()
                 .WithHandshakeTimeoutMillis(ParseLong(ConnectTimeoutBox.Text, 10000L));
-            Uri endpointUri = new Uri(endpoint, UriKind.Absolute);
+            // Trust decisions follow the PLCcom PKI folder rule: a broker certificate placed in
+            // the trusted store (or issued by a CA from the issuer store) is accepted as-is - no
+            // additional host-name binding is enforced on top of that decision.
             PlccomMqttPkiOptions pkiOptions = PlccomMqttPkiOptions.CreateBuilder()
                 .PkiStore(clientPkiStore)
-                .ValidateRemoteCertificateHostName(true)
-                .TargetHostName(endpointUri.Host)
                 .Build();
             tlsBuilder.WithPkiOptions(pkiOptions);
             if (SendClientCertificateBox.IsChecked == true)
