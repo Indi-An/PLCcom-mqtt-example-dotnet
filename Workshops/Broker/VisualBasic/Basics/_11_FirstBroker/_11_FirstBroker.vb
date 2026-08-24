@@ -57,11 +57,14 @@ Imports PLCcom.Mqtt.Broker
 Public Module _11_FirstBroker
 
     ' === YOUR PLCCOM LICENSE =================================================
-    ' Replace both values with the user name and serial from your PLCcom license
-    ' e-mail. A broker (or broker+client) license is required for the broker
-    ' workshops.
-    Private Const LicenseUser As String = "<Enter your UserName here>"
-    Private Const LicenseSerial As String = "<Enter your Serial here>"
+    ' Important !!!!!!!!!!!!!!!!!!
+    ' Enter your Username + Serial here! Please note: with blank fields the library runs
+    ' for 15 minutes during a debug session. Both values can also come
+    ' from configuration or an environment variable.
+    ' A broker (or broker+client) license is required for the broker workshops.
+    ' Free trial license (14 days, uninterrupted): https://www.indi-an.com/en/plccom/mqtt/mqtt-download/
+    Private Const LicenseUser As String = ""
+    Private Const LicenseSerial As String = ""
     ' =========================================================================
 
     ' The bind address and port for the TCP listener. 127.0.0.1 keeps the broker

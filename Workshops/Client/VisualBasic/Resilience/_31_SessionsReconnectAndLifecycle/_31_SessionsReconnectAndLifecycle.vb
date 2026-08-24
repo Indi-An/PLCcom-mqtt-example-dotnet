@@ -66,10 +66,14 @@ Imports PLCcom.Mqtt.Client
 Public Module _31_SessionsReconnectAndLifecycle
 
     ' === YOUR PLCCOM LICENSE =================================================
-    ' Replace both values with the user name and serial from your PLCcom license
-    ' e-mail. A client-only license is sufficient for the client workshops.
-    Private Const LicenseUser As String = "<Enter your UserName here>"
-    Private Const LicenseSerial As String = "<Enter your Serial here>"
+    ' Important !!!!!!!!!!!!!!!!!!
+    ' Enter your Username + Serial here! Please note: with blank fields the library runs
+    ' for 15 minutes during a debug session. Both values can also come
+    ' from configuration or an environment variable.
+    ' A client-only license is sufficient for the client workshops.
+    ' Free trial license (14 days, uninterrupted): https://www.indi-an.com/en/plccom/mqtt/mqtt-download/
+    Private Const LicenseUser As String = ""
+    Private Const LicenseSerial As String = ""
     ' =========================================================================
 
     ' === BROKER TO CONNECT TO ================================================

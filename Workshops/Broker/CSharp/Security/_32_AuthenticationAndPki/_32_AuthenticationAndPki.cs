@@ -62,10 +62,14 @@ namespace PLCcom.Mqtt.Examples.Broker.Security;
 public static class _32_AuthenticationAndPki
 {
     // === YOUR PLCCOM LICENSE =================================================
-    // Replace both values with the user name and serial from your PLCcom license
-    // e-mail. A broker (or broker+client) license is required.
-    private const string LicenseUser   = "<Enter your UserName here>";
-    private const string LicenseSerial = "<Enter your Serial here>";
+    // Important !!!!!!!!!!!!!!!!!!
+    // Enter your Username + Serial here! Please note: with blank fields the library runs
+    // for 15 minutes during a debug session. Both values can also come
+    // from configuration or an environment variable.
+    // A broker (or broker+client) license is required.
+    // Free trial license (14 days, uninterrupted): https://www.indi-an.com/en/plccom/mqtt/mqtt-download/
+    private const string LicenseUser   = "";
+    private const string LicenseSerial = "";
     // =========================================================================
 
     private const string AuthMethod = "plccom.token";

@@ -1,4 +1,4 @@
-# PLCcom MQTT — Client Workshops
+﻿# PLCcom MQTT — Client Workshops
 
 Thirteen hands-on workshops for the **high-level PLCcom MQTT client**, grouped into four topics. Each class is a self-contained console project you can read while it runs.
 
@@ -7,10 +7,12 @@ Thirteen hands-on workshops for the **high-level PLCcom MQTT client**, grouped i
 Every workshop follows the same readable shape, so once you know one you know them all:
 
 1. **MIT header** and a plain-English class comment (*what · when · MQTT terms · expected result*).
-2. A **visible license block** — this is where you paste your credentials:
+2. A **visible license block** — this is where you paste your credentials. It ships with two
+   empty strings, and passing two empty strings runs the library for 15 minutes during a debug
+   session, so you can start right away:
    ~~~csharp
-   private const string LicenseUser   = "<Enter your UserName here>";
-   private const string LicenseSerial = "<Enter your Serial here>";
+   private const string LicenseUser   = "";
+   private const string LicenseSerial = "";
    ~~~
 3. A **visible broker endpoint** you can change or override:
    ~~~csharp

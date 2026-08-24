@@ -1,4 +1,4 @@
-# PLCcom MQTT — Broker Workshops
+﻿# PLCcom MQTT — Broker Workshops
 
 Ten hands-on workshops for the **PLCcom MQTT broker**, grouped into four topics. The broker workshops are broker-only: they never reference the client API. Where a client is useful as a counterpart, the workshop names the matching client workshop.
 
@@ -7,10 +7,12 @@ Ten hands-on workshops for the **PLCcom MQTT broker**, grouped into four topics.
 The same readable shape as the client workshops:
 
 1. **MIT header** and a plain-English class comment (*what · when · MQTT terms · expected result*).
-2. A **visible license block** (a broker or broker+client license is required):
+2. A **visible license block** (a broker or broker+client license is required for uninterrupted
+   work). It ships with two empty strings, and passing two empty strings runs the library for
+   15 minutes during a debug session, so you can start right away:
    ~~~csharp
-   private const string LicenseUser   = "<Enter your UserName here>";
-   private const string LicenseSerial = "<Enter your Serial here>";
+   private const string LicenseUser   = "";
+   private const string LicenseSerial = "";
    ~~~
 3. A **framed explanation box** printed first.
 4. Numbered steps with *why* comments and **visible result/quality checks**.

@@ -1131,7 +1131,9 @@ internal partial class MainWindow : Window
         string clientId = string.IsNullOrWhiteSpace(clientIdOverride) ? ClientIdBox.Text.Trim() : clientIdOverride.Trim();
         PlccomMqttClientBuilder builder = new PlccomMqttClientBuilder()
             // License from the license bar; the SDK enforces it in Build() and rejects an
-            // empty, invalid or expired key with a PlccomMqttLicenseException.
+            // invalid or expired key with a PlccomMqttLicenseException. Two empty fields are
+            // not an absence but a deliberate request for evaluation mode, which runs for
+            // 15 minutes during a debug session.
             .WithLicense(LicenseUserBox.Text ?? string.Empty, LicenseSerialBox.Text ?? string.Empty)
             .WithEndpoint(endpoint)
             .WithIdentifier(clientId)
@@ -1412,6 +1414,28 @@ internal partial class MainWindow : Window
     private void AppendDiagnostic(PlccomMqttDiagnosticEvent diagnosticEvent)
     {
         AppendLog(diagnosticEvent.Severity, "DIAG " + diagnosticEvent.Severity + " " + diagnosticEvent.Code + " " + diagnosticEvent.Message + FormatDiagnosticContext(diagnosticEvent));
+        HandleLicenseDiagnostic(diagnosticEvent);
+    }
+
+    // When the SDK ends operation itself (the evaluation window or an expiring license runs
+    // out), that arrives as diagnostic events, not through the lifecycle callbacks - during a
+    // reconnect cycle there is no live connection left to report a disconnect for, so without
+    // this the header would show "Reconnecting" forever. The two codes fire only on that path;
+    // a user-initiated Disconnect never emits them, so the normal flow cannot double up here.
+    // Diagnostics arrive on SDK worker threads, hence the same marshalling as the handlers above.
+    private void HandleLicenseDiagnostic(PlccomMqttDiagnosticEvent diagnosticEvent)
+    {
+        if (diagnosticEvent.Code != "CLIENT_LICENSE_STOPPED" && diagnosticEvent.Code != "CLIENT_RECONNECT_ABORTED")
+        {
+            return;
+        }
+
+        Dispatcher.InvokeAsync(() =>
+        {
+            reconnecting = false;
+            SetConnected(false);
+            SetStatus(Text("Disconnected", "Getrennt"));
+        });
     }
 
     // Flattens the diagnostic event's optional context fields into a compact

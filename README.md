@@ -1,4 +1,4 @@
-<div align="left">
+﻿<div align="left">
 
 <img src="https://www.indi-an.com//wp-content/uploads/2026/03/PLCcom_720.png" width="210" alt="PLCcom Logo">
 
@@ -159,19 +159,21 @@ cd PLCcom-mqtt-example-dotnet
 
 ### 2. Add your license credentials
 
-You need a PLCcom MQTT license (a user name and a serial number). Two ways to get one:
-
-- **Free trial** — generate a time-limited trial license on the [PLCcom MQTT download page](https://www.indi-an.com/en/plccom/mqtt/mqtt-download/).
-- **Purchase** — buy a full license on the [PLCcom MQTT buy page](https://www.indi-an.com/en/plccom/mqtt/mqtt-buy/).
-
-Every workshop shows exactly where to put your credentials — a visible block near the top of each class:
+Every workshop shows exactly where the credentials go — a visible block near the top of each class, shipped blank:
 
 ~~~csharp
-private const string LicenseUser   = "<Enter your UserName here>";
-private const string LicenseSerial = "<Enter your Serial here>";
+private const string LicenseUser   = "";
+private const string LicenseSerial = "";
 ~~~
 
-Replace both values with the credentials from your license (trial or purchased). A client-only license is enough for the client workshops; broker workshops need a broker (or broker+client) license.
+**You can start without a license.** Those two empty strings are what turns on evaluation mode: the library then runs for 15 minutes during a debug session with the full functional scope — enough to bring up a connection and exchange messages. So you can try the workshops out before you register. (Removing the `WithLicense(...)` call altogether is a different thing and does not work — evaluation mode has to be asked for.)
+
+For uninterrupted work you need a PLCcom MQTT license (a user name and a serial number). Two ways to get one:
+
+- **Free trial** — generate a 14-day trial license on the [PLCcom MQTT download page](https://www.indi-an.com/en/plccom/mqtt/mqtt-download/).
+- **Purchase** — buy a full license on the [PLCcom MQTT buy page](https://www.indi-an.com/en/plccom/mqtt/mqtt-buy/).
+
+Fill both values in from your license (trial or purchased). A client-only license is enough for the client workshops; broker workshops need a broker (or broker+client) license. Both values can also come from configuration or an environment variable — license data does not belong in source code you publish.
 
 ### 3. Build
 

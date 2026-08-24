@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -37,7 +37,7 @@
       <section id="connect">
         <h2>Connect</h2>
         <ol>
-          <li>Enter license data if required.</li>
+          <li>Enter license data if required. Without license data the tool runs for 15 minutes during a debug session; after that, operation stops.</li>
           <li>Enter an endpoint, for example <code>mqtt://127.0.0.1:1883</code>.</li>
           <li>Keep protocol <code>AUTO</code> unless you intentionally test MQTT 5.0 or MQTT 3.1.1.</li>
           <li>Put user name and password into the separate fields, not into the URI.</li>
@@ -159,12 +159,12 @@
           <tr><td>UnknownHostException</td><td>The host name cannot be resolved.</td><td>Check DNS, spelling or use an IP address.</td></tr>
           <tr><td>Certificate not trusted</td><td>The broker certificate is not in the trusted store.</td><td>Open <strong>Certificates</strong> and review the certificate.</td></tr>
           <tr><td>BAD_MQTT5_NOT_AUTHORIZED</td><td>The broker denies publish or subscribe.</td><td>Check credentials, access validator and topic.</td></tr>
-          <tr><td>Topic contains wildcards</td><td>Wildcards are not allowed for publish.</td><td>Use a concrete topic name for sending.</td></tr>
+          <tr><td>Status changes to Disconnected after 15 minutes</td><td>Without license data, operation stops after 15 minutes.</td><td>Enter license data and reconnect.</td></tr><tr><td>Topic contains wildcards</td><td>Wildcards are not allowed for publish.</td><td>Use a concrete topic name for sending.</td></tr>
         </table>
       </section>
     </div>
   </main>
-  <footer class="footer">PLCcom MQTT Client Tool - local offline help shipped with the application.</footer>
+  <footer class="footer">PLCcom MQTT Client Tool 2.1.1 - local offline help shipped with the application.</footer>
 </body>
 </html>
 

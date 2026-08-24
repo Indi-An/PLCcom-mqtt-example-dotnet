@@ -59,11 +59,14 @@ namespace PLCcom.Mqtt.Examples.Broker.Basics;
 public static class _11_FirstBroker
 {
     // === YOUR PLCCOM LICENSE =================================================
-    // Replace both values with the user name and serial from your PLCcom license
-    // e-mail. A broker (or broker+client) license is required for the broker
-    // workshops.
-    private const string LicenseUser   = "<Enter your UserName here>";
-    private const string LicenseSerial = "<Enter your Serial here>";
+    // Important !!!!!!!!!!!!!!!!!!
+    // Enter your Username + Serial here! Please note: with blank fields the library runs
+    // for 15 minutes during a debug session. Both values can also come
+    // from configuration or an environment variable.
+    // A broker (or broker+client) license is required for the broker workshops.
+    // Free trial license (14 days, uninterrupted): https://www.indi-an.com/en/plccom/mqtt/mqtt-download/
+    private const string LicenseUser   = "";
+    private const string LicenseSerial = "";
     // =========================================================================
 
     // The bind address and port for the TCP listener. 127.0.0.1 keeps the broker

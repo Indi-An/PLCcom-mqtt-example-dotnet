@@ -476,7 +476,9 @@ internal partial class MainWindow : Window
 
             PlccomMqttBrokerBuilder builder = new PlccomMqttBrokerBuilder()
                 // License from the license bar; the SDK enforces it in Build()/Start() and
-                // rejects an empty, invalid or expired key with a PlccomMqttBrokerLicenseException.
+                // rejects an invalid or expired key with a PlccomMqttBrokerLicenseException.
+                // Two empty fields are not an absence but a deliberate request for evaluation
+                // mode, which runs for 15 minutes during a debug session.
                 .WithLicense(LicenseUserBox.Text ?? string.Empty, LicenseSerialBox.Text ?? string.Empty)
                 .WithListeners(listeners)
                 .WithMaxConnections(ParseNumber(MaxConnectionsBox.Text, "Max. connections", 1, 100000))
@@ -1260,6 +1262,43 @@ internal partial class MainWindow : Window
     private void AppendDiagnostic(PlccomMqttDiagnosticEvent diagnosticEvent)
     {
         AppendLog(diagnosticEvent.Severity, "DIAG " + diagnosticEvent.Severity + " " + diagnosticEvent.Code + " " + diagnosticEvent.Message + FormatDiagnosticContext(diagnosticEvent));
+        HandleLicenseDiagnostic(diagnosticEvent);
+    }
+
+    // When the SDK ends operation itself (the evaluation window or an expiring license runs
+    // out), it stops the broker from inside - no button was pressed, so without this the
+    // header would keep showing "Running". The code fires only on that path; the Stop button
+    // never emits it, so the normal flow cannot double up here. The event arrives on an SDK
+    // worker thread, hence the marshalling; on the UI thread the window is brought into the
+    // same state the Stop button leaves behind.
+    private void HandleLicenseDiagnostic(PlccomMqttDiagnosticEvent diagnosticEvent)
+    {
+        if (diagnosticEvent.Code != "BROKER_LICENSE_STOPPED")
+        {
+            return;
+        }
+
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (broker == null)
+            {
+                return;
+            }
+
+            try
+            {
+                broker.Dispose();
+            }
+            catch (Exception ex)
+            {
+                AppendLog("STOP failed: " + FormatExceptionChain(ex));
+            }
+
+            broker = null;
+            RefreshStatisticsView(null);
+            SetStatus(Text("Stopped", "Gestoppt"), false);
+            UpdateActionStates();
+        });
     }
 
     // Flattens the diagnostic's optional context fields into a compact "[key=value, ...]"
