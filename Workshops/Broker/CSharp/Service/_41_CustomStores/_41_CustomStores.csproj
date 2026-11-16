@@ -6,7 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- PLCcom MQTT SDK - change this version to target another SDK release. -->
-    <PackageReference Include="PLCcom.Mqtt.Core" Version="2.*" />
-    <PackageReference Include="PLCcom.Mqtt.Broker" Version="2.*" />
+    <PackageReference Include="PLCcom.Mqtt.Core" Version="3.*" />
+    <PackageReference Include="PLCcom.Mqtt.Broker" Version="3.*" />
   </ItemGroup>
 </Project>

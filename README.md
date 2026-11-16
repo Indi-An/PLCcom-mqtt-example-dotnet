@@ -134,17 +134,25 @@ $env:PLCCOM_MQTT_WORKSHOP_ENDPOINT = "mqtt://localhost:1883"
 The examples use the PLCcom MQTT .NET packages:
 
 ~~~xml
-<PackageReference Include="PLCcom.Mqtt.Core"   Version="2.x.x" />
-<PackageReference Include="PLCcom.Mqtt.Client" Version="2.x.x" />
-<PackageReference Include="PLCcom.Mqtt.Broker" Version="2.x.x" />
+<PackageReference Include="PLCcom.Mqtt.Core"   Version="3.x.x" />
+<PackageReference Include="PLCcom.Mqtt.Client" Version="3.x.x" />
+<PackageReference Include="PLCcom.Mqtt.Broker" Version="3.x.x" />
 ~~~
 
+The libraries target .NET Framework 4.7.2 and 4.8, .NET Standard 2.1 and .NET 8 to .NET 11; the examples in this repository build for .NET 10.
+
 **Each project is self-contained.** Open any workshop's own `.csproj` and the SDK version is written right there, at the package reference — there is no hidden central file that controls it. To target another PLCcom MQTT release, change the `Version` in the project you build.
+
+### Moving from version 2 to version 3
+
+- **Recompile.** Version 3 is a new major version; applications built against 2.x must be recompiled against the 3.x packages.
+- **License key for version 3.** Version 3 needs a license key issued for version 3. Keys issued for version 2 are not accepted. Blank fields still start the 15-minute evaluation mode during a debug session.
+- **License exceptions.** `PlccomMqttLicenseException` and `PlccomMqttBrokerLicenseException` now derive from `InvalidOperationException` and no longer from `PlccomMqttException` / `PlccomMqttBrokerException`. None of the examples here catches MQTT exceptions around licensed calls, so they need no change. In your own code, add a dedicated `catch (PlccomMqttLicenseException)` block before any `catch (InvalidOperationException)`, and expect `Send()` and the broker publish methods to throw it instead of returning a failure result.
 
 ## 🧰 Requirements
 
 - .NET SDK 10 or newer (`dotnet --version`)
-- A valid PLCcom MQTT license user name and serial number (see the note in each workshop)
+- A valid PLCcom MQTT license user name and serial number for version 3 (see the note in each workshop)
 - A running MQTT broker for the client workshops (a broker workshop, the broker tool, or Mosquitto)
 - Windows for the WPF reference applications (the workshops themselves are cross-platform)
 
